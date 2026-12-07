@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npx --yes pnpm@10 install --frozen-lockfile",
+  "buildCommand": "PORT=3000 BASE_PATH=/ npx --yes pnpm@10 --filter @workspace/research-council run build",
+  "outputDirectory": "artifacts/research-council/dist/public",
+  "functions": {
+    "api/research.js": { "maxDuration": 60 }
+  },
+  "rewrites": [
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}

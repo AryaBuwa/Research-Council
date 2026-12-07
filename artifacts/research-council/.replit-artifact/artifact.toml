@@ -1,0 +1,29 @@
+kind = "web"
+previewPath = "/"
+title = "Research Council"
+description = "A focused multi-agent research workspace that turns a question into sourced findings, independent council judgments, and a concise final verdict."
+version = "1.0.0"
+id = "artifacts/research-council"
+router = "path"
+videoAspectRatio = "16:9"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18615
+
+[services.development]
+run = "pnpm --filter @workspace/research-council run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/research-council", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/research-council/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18615"
+BASE_PATH = "/"

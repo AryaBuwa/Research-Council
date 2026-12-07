@@ -1,0 +1,169 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: research
+    description: Research Council pipeline
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /research:
+    post:
+      operationId: runResearch
+      tags: [research]
+      summary: Run the Research Council pipeline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResearchInput"
+      responses:
+        "200":
+          description: Research pipeline result, including partial failures
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchResult"
+        "400":
+          description: Invalid research question
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+    ResearchInput:
+      type: object
+      properties:
+        question:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required: [question]
+    Source:
+      type: object
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+        snippet:
+          type: string
+      required: [title, url, snippet]
+    ResearchFinding:
+      type: object
+      properties:
+        role:
+          type: string
+        question:
+          type: string
+        finding:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/Source"
+        status:
+          type: string
+        error:
+          type: ["string", "null"]
+      required: [role, question, finding, sources, status, error]
+    JudgeVerdict:
+      type: object
+      properties:
+        name:
+          type: string
+        verdict:
+          type: string
+          enum: [SUPPORT, PARTIAL, REJECT, ERROR]
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 100
+        reason:
+          type: string
+        status:
+          type: string
+        error:
+          type: ["string", "null"]
+      required: [name, verdict, confidence, reason, status, error]
+    ChairResult:
+      type: object
+      properties:
+        verdict:
+          type: string
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 100
+        conclusion:
+          type: string
+        keyFindings:
+          type: array
+          items:
+            type: string
+        disagreement:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/Source"
+        status:
+          type: string
+        error:
+          type: ["string", "null"]
+      required: [verdict, confidence, conclusion, keyFindings, disagreement, sources, status, error]
+    ResearchResult:
+      type: object
+      properties:
+        question:
+          type: string
+        plan:
+          type: array
+          items:
+            type: string
+        findings:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResearchFinding"
+        judges:
+          type: array
+          items:
+            $ref: "#/components/schemas/JudgeVerdict"
+        chair:
+          $ref: "#/components/schemas/ChairResult"
+      required: [question, plan, findings, judges, chair]
+
